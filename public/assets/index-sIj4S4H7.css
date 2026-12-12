@@ -373,3 +373,18 @@ input[name="comboOriginalPrice"]::-webkit-outer-spin-button,input[name="comboOri
   white-space: nowrap !important;
 }
 
+
+.menu-page .menu-toolbar .tracked-categories .chip.active {
+  background:var(--category-fill,#211d19);
+  color:white;
+  border-color:white;
+  box-shadow:inset 0 0 0 .5px white;
+  font-weight:700;
+}
+
+.menu-page .menu-toolbar .lena-categories .chip.active {
+  background:#e08544;
+  color:#000;
+  border-color:#e08544;
+  box-shadow:none;
+}

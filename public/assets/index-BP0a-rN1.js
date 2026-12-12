@@ -1259,7 +1259,7 @@ ${o}`}function To(){let e=uo();if(!e)return`<div class="empty">Nenhuma empresa v
         <div class="menu-toolbar">
           <div class="menu-inner menu-toolbar-inner">
             <div class="chips">
-              <button class="chip active">Todos</button>
+              <button class="chip active" data-menu-top aria-current="location">Todos</button>
               ${r.map(e=>`<button class="chip" data-scroll-id="cat-${e.id}">${e.name}</button>`).join(``)}
             </div>
           </div>
@@ -1272,7 +1272,7 @@ ${o}`}function To(){let e=uo();if(!e)return`<div class="empty">Nenhuma empresa v
       ${Es(n)}
       ${Os(n)}
     </main>
-  `,Cs()}async function bs(e){let t=Xa[e];if(t){ys(e,t);return}xa.innerHTML=`<main class="login"><div class="login-box"><h1>Carregando cardapio</h1><p class="muted">Buscando dados no Supabase.</p></div></main>`;try{let t=await H.loadCompanyBySlug(e);if(!t){if(U.companies.find(t=>t.slug===e&&t.active)){ys(e);return}xa.innerHTML=`<main class="login"><div class="login-box"><h1>Cardapio indisponivel</h1><p class="muted">Empresa nao encontrada ou inativa.</p></div></main>`;return}Xa[e]=t,ys(e,t)}catch(t){if(U.companies.find(t=>t.slug===e&&t.active)){ys(e);return}xa.innerHTML=`<main class="login"><div class="login-box"><h1>Nao foi possivel carregar</h1><p class="muted">${t.message}</p></div></main>`}}function xs(e,t){let n=VfmSortPublicProducts(e.products.filter(n=>n.active&&Gs(n)&&n.categoryId===t.id&&Ks(e,t,n)));return n.length?`
+  `,Cs(),bindCategoryBar(n.slug)}async function bs(e){let t=Xa[e];if(t){ys(e,t);return}xa.innerHTML=`<main class="login"><div class="login-box"><h1>Carregando cardapio</h1><p class="muted">Buscando dados no Supabase.</p></div></main>`;try{let t=await H.loadCompanyBySlug(e);if(!t){if(U.companies.find(t=>t.slug===e&&t.active)){ys(e);return}xa.innerHTML=`<main class="login"><div class="login-box"><h1>Cardapio indisponivel</h1><p class="muted">Empresa nao encontrada ou inativa.</p></div></main>`;return}Xa[e]=t,ys(e,t)}catch(t){if(U.companies.find(t=>t.slug===e&&t.active)){ys(e);return}xa.innerHTML=`<main class="login"><div class="login-box"><h1>Nao foi possivel carregar</h1><p class="muted">${t.message}</p></div></main>`}}function xs(e,t){let n=VfmSortPublicProducts(e.products.filter(n=>n.active&&Gs(n)&&n.categoryId===t.id&&Ks(e,t,n)));return n.length?`
     <section class="menu-section">
       <div class="menu-section-anchor" id="cat-${t.id}" aria-hidden="true"></div>
       <div class="menu-inner">
@@ -1282,7 +1282,81 @@ ${o}`}function To(){let e=uo();if(!e)return`<div class="empty">Nenhuma empresa v
         </div>
       </div>
     </section>
-  `:``}function Ss(e){return Cc(e.categories).filter(e=>e.active).filter(t=>e.products.some(n=>n.active&&Gs(n)&&n.categoryId===t.id&&Ks(e,t,n)))}function Cs(){Ja&&cancelAnimationFrame(Ja),Ja=requestAnimationFrame(()=>{ws(),Ja=requestAnimationFrame(()=>{ws(),Ja=0})})}function ws(){let e=document.querySelector(`.menu-page`),t=e?.querySelector(`.menu-sticky-shell`);if(!e||!t)return;let n=Number.parseFloat(e.style.getPropertyValue(`--public-sticky-offset`))||0,r=Math.ceil(t.getBoundingClientRect().height)+20;e.style.setProperty(`--public-sticky-offset`,`${r}px`),document.documentElement.style.scrollPaddingTop=`${r}px`,Ya&&Math.abs(r-n)>1&&Ts(Ya,`auto`),e.querySelectorAll(`.menu-public-header img`).forEach(e=>{e.dataset.offsetBound!==`true`&&(e.dataset.offsetBound=`true`,e.addEventListener(`load`,Cs,{once:!0}))})}function Ts(e,t=`smooth`){let n=document.getElementById(e);if(!n)return;Ya=e;let r=n.getBoundingClientRect().top+window.scrollY;window.scrollTo({top:Math.max(r,0),behavior:t})}function Es(e){let t=Qc(e.cnpj),n=e.legalName||e.name||``,r=e.legalAddress||e.address||``;return!t&&!n&&!r?``:`
+  `:``}function Ss(e){return Cc(e.categories).filter(e=>e.active).filter(t=>e.products.some(n=>n.active&&Gs(n)&&n.categoryId===t.id&&Ks(e,t,n)))}function Cs(){Ja&&cancelAnimationFrame(Ja),Ja=requestAnimationFrame(()=>{ws(),Ja=requestAnimationFrame(()=>{ws(),Ja=0})})}function ws(){let e=document.querySelector(`.menu-page`),t=e?.querySelector(`.menu-sticky-shell`);if(!e||!t)return;let n=Number.parseFloat(e.style.getPropertyValue(`--public-sticky-offset`))||0,r=Math.ceil(t.getBoundingClientRect().height)+20;e.style.setProperty(`--public-sticky-offset`,`${r}px`),document.documentElement.style.scrollPaddingTop=`${r}px`,Ya&&Math.abs(r-n)>1&&Ts(Ya,`auto`),e.querySelectorAll(`.menu-public-header img`).forEach(e=>{e.dataset.offsetBound!==`true`&&(e.dataset.offsetBound=`true`,e.addEventListener(`load`,Cs,{once:!0}))})}
+let categoryController;
+function bindCategoryBar(slug) {
+  categoryController?.abort();
+  if (!["iconiko", "iconiko-rodizio", "bravo-cafe", "lena-casa-italiana"].includes(slug)) return;
+  categoryController = new AbortController();
+  const {signal} = categoryController;
+  const bar = document.querySelector(".menu-page .menu-toolbar .chips");
+  bar.classList.add("tracked-categories");
+  if (slug === "lena-casa-italiana") bar.classList.add("lena-categories");
+  const top = bar.querySelector("[data-menu-top]");
+  const entries = [...bar.querySelectorAll("[data-scroll-id]")].map(button => ({
+    button, anchor: document.getElementById(button.dataset.scrollId)
+  })).filter(item => item.anchor);
+  const bg = getComputedStyle(bar.closest(".menu-page")).backgroundColor;
+  const rgb = bg.match(/[0-9]+/g).slice(0,3).map(x => (Number(x)/255)**2.2);
+  const dark = rgb[0]*.2126 + rgb[1]*.7152 + rgb[2]*.0722 < .18;
+  bar.style.setProperty("--category-fill", dark ? bg : "#211d19");
+  let active = top, pending, timer, frame;
+  function mark(button) {
+    if (active === button) return;
+    active.classList.remove("active");
+    active.removeAttribute("aria-current");
+    active = button;
+    active.classList.add("active");
+    active.setAttribute("aria-current","location");
+    const rect = active.getBoundingClientRect(), rail = bar.getBoundingClientRect();
+    if (rect.left < rail.left + 6 || rect.right > rail.right - 6)
+      bar.scrollBy({left:rect.left-rail.left+(rect.width-rail.width)/2,behavior:"smooth"});
+  }
+  function update() {
+    frame = 0;
+    if (!bar.isConnected || pending) return;
+    let button = top;
+    if (window.scrollY > 2 && entries.length) {
+      button = entries[0].button;
+      for (const item of entries) {
+        if (item.anchor.getBoundingClientRect().top > 3) break;
+        button = item.button;
+      }
+      if (window.scrollY + innerHeight >= document.documentElement.scrollHeight - 2)
+        button = entries.at(-1).button;
+    }
+    Ya = button.dataset.scrollId || "";
+    mark(button);
+  }
+  function settle() {
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+      const anchor = document.getElementById(pending?.dataset.scrollId);
+      pending = null;
+      if (!anchor || Math.abs(anchor.getBoundingClientRect().top) > 3 && window.scrollY > 2)
+        update();
+    }, 150);
+  }
+  bar.addEventListener("click", event => {
+    const button = event.target.closest(".chip");
+    if (!button) return;
+    pending = button;
+    mark(button);
+    settle();
+    if (button === top) {
+      Ya = "";
+      window.scrollTo({top:0,behavior:"smooth"});
+    }
+  }, {signal});
+  window.addEventListener("scroll", () => {
+    if (!bar.isConnected) return categoryController.abort();
+    if (pending) settle();
+    else if (!frame) frame = requestAnimationFrame(update);
+  }, {passive:true,signal});
+  signal.addEventListener("abort", () => {clearTimeout(timer);cancelAnimationFrame(frame)});
+  frame = requestAnimationFrame(update);
+}
+function Ts(e,t=`smooth`){let n=document.getElementById(e);if(!n)return;Ya=e;let r=n.getBoundingClientRect().top+window.scrollY;window.scrollTo({top:Math.max(r,0),behavior:t})}function Es(e){let t=Qc(e.cnpj),n=e.legalName||e.name||``,r=e.legalAddress||e.address||``;return!t&&!n&&!r?``:`
     <footer class="menu-legal-footer">
       <div class="menu-inner">
         ${n?`<strong>${$(n)}</strong>`:``}
