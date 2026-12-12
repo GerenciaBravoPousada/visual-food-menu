@@ -1375,7 +1375,7 @@ function As(e,t){if(!Gs(t))return``;let n=e.tags.filter(e=>e.active&&t.tagIds?.i
       <div>
         <div class="product-title-row">
           <h3>${r.name}</h3>
-          <strong class="price">${X(t.price)}</strong>
+          <strong class="price">${t.price === 0 ? "" : X(t.price)}</strong>
         </div>
         ${s}
         <div class="product-bottom-row">
@@ -1397,9 +1397,9 @@ function As(e,t){if(!Gs(t))return``;let n=e.tags.filter(e=>e.active&&t.tagIds?.i
       <div class="combo-content">
         <h3>${$(r.name)}</h3>
         ${c.length?`<p class="combo-includes">${c.map($).join(` + `)}</p>`:s}
-        <div class="combo-price-strip">
+        ${t.price === 0 ? "" : `<div class="combo-price-strip">
           <strong>por ${X(t.price)}</strong>
-        </div>
+        </div>`}
         <div class="product-bottom-row combo-bottom-row">
           <div>${i.length?`<button class="ingredients-btn" data-ingredients-title="${Q(r.name)}" data-ingredients="${Q(i.join(`|`))}">Ingredientes</button>`:``}</div>
           <div class="product-actions-stack">
